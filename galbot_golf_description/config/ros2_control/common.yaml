@@ -14,11 +14,18 @@ controller_manager:
     head_joint_controller:
       type: basic_joint_controller/BasicJointController
 
+    left_gripper_controller:
+      type: adaptive_gripper_controller/AdaptiveGripperController
+
+    right_gripper_controller:
+      type: adaptive_gripper_controller/AdaptiveGripperController
+
 ocs2_wbc_controller:
   ros__parameters:
     update_rate: 100
     mpc_frequency: 50
     info_file_name: fixed_base
+    robot_type: galbot_gripper
     # 关节顺序须与 URDF/Pinocchio 及 fixed_base.info 一致：
     # [body_joint1~5 | head_joint1~2 | left_joint1~7 | right_joint1~7]
     joints:
@@ -85,3 +92,15 @@ head_joint_controller:
     home_duration: 5.0
     movej_duration: 5.0
     hold_position_threshold: 0.1
+
+left_gripper_controller:
+  ros__parameters:
+    joint: left_gripper_joint
+    force_feedback_ratio: 0.1
+    force_threshold: 1.5
+
+right_gripper_controller:
+  ros__parameters:
+    joint: right_gripper_joint
+    force_feedback_ratio: 0.1
+    force_threshold: 1.5

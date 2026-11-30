@@ -10,6 +10,8 @@ model_information {
   baseFrame                       "base_footprint"
   eeFrame                         "left_eef"
   eeFrame1                        "right_eef"
+  bodyFrame                       "torso_base_link"
+  headFrame                       "head_link2"
 }
 
 model_settings
@@ -210,7 +212,11 @@ initialModeSchedule
 
   modeSequence
   {
-    [0]     HM_DUAL_RELATIVE_FIXED_BASE
+    [0]
+    {
+      bodyMode "HM_DUAL_RELATIVE_FIXED_BASE"
+      headMode "HEAD_GAZE"
+    }
   }
 }
 
@@ -239,6 +245,34 @@ headCoupling
     [0] 0
     [1] 1
     [2] 2
+  }
+}
+
+headMidpointGaze
+{
+  activate                    true
+  cameraFrame                 "head_front_camera"
+  fx                          923.0
+  fy                          925.0
+  cx                          640.0
+  cy                          360.0
+  width                       1280
+  height                      720
+  horizontalDeadbandDeg       10.0
+  verticalDeadbandDeg         10.0
+  muAlignmentHorizontal       1.0
+  muAlignmentVertical         1.0
+  muFront                     1.0
+  minDepth                    0.3
+}
+
+homeJointReference
+{
+  activate                        true
+  activateDefault                 true
+  mu                              1e-3
+  excludeJointIndices
+  {
   }
 }
 

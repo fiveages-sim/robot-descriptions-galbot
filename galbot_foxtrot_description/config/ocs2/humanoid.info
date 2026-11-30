@@ -90,7 +90,11 @@ initialModeSchedule
     ; Start in HM_DUAL_RELATIVE_MOBILE_BASE
     modeSequence
     {
-        [0]     HM_DUAL_RELATIVE_MOBILE_BASE
+        [0]
+        {
+            bodyMode "HM_DUAL_RELATIVE_MOBILE_BASE"
+            headMode "HEAD_DISABLE"
+        }
     }
 }
 
@@ -256,6 +260,20 @@ bimanualCoupling
     muOrientation                   5.0
     
     ; Note: Relative pose is captured automatically when switching to COUPLED mode
+}
+
+;=============================================================================
+; HOME Joint Reference
+;=============================================================================
+
+homeJointReference
+{
+    activate                        true
+    activateDefault                 true
+    mu                              1e-3
+    excludeJointIndices
+    {
+    }
 }
 
 ;=============================================================================

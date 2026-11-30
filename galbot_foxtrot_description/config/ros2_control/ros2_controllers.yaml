@@ -1,4 +1,4 @@
-# Base ros2_control config (no per-arm EEF). Asymmetric setups compose side templates via robot_common_launch.
+# Base ros2_control config. Default grippers live in common.yaml; asymmetric left_type/right_type use compose.
 controller_manager:
   ros__parameters:
     update_rate: 100

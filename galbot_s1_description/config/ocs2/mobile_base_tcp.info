@@ -1,0 +1,355 @@
+; Galbot S1 full-body WBC with omni chassis (ocs2_wbc_controller).
+; manipulatorModelType 4 = OmniWheelBasedMobileManipulator (virtual SE(2): vx, vy, omega).
+; Physical swerve steer/drive stay fixed in the planning URDF (enable_wheel_joints:=false)
+; and are listed in removeJoints as a fallback. WBC publishes cmd_vel; the Isaac
+; SwerveController turns that twist into the four steer/drive joints.
+;
+; Pinocchio order after removing grippers and their mimic joints:
+;   [body_joint | head_joint1 | head_joint2 | left×7 | right×7] = 17
+; Full state = 3 (x, y, yaw) + 17 = 20
+; Full input = 3 (vx, vy, omega) + 17 = 20
+; head sits between the lift and the arms, so headInputStart = 3 + 1 = 4.
+; homeJointReference.excludeJointIndices are arm-segment indices (no base offset).
+; Lock the chassis at runtime with BASE_LOCK; do not switch back to fixed_base.info
+; (that file has no bodyFrame and is the legacy arm-controller task).
+
+model_information
+{
+    manipulatorModelType    4
+
+    baseFrame               "base_footprint"
+    eeFrame                 "left_fixed_contact_link"
+    eeFrame1                "right_fixed_contact_link"
+    bodyFrame               "torso_base_link"
+    headFrame               "head_link2"
+
+    removeJoints
+    {
+        [0]   "left_gripper_joint"
+        [1]   "left_active_joint2"
+        [2]   "left_passive_joint"
+        [3]   "right_gripper_joint"
+        [4]   "right_active_joint2"
+        [5]   "right_passive_joint"
+        [6]   "wheel_steering_joint1"
+        [7]   "wheel_driving_joint1"
+        [8]   "wheel_steering_joint2"
+        [9]   "wheel_driving_joint2"
+        [10]  "wheel_steering_joint3"
+        [11]  "wheel_driving_joint3"
+        [12]  "wheel_steering_joint4"
+        [13]  "wheel_driving_joint4"
+    }
+}
+
+model_settings
+{
+    usePreComputation       true
+    recompileLibraries      true
+}
+
+initialState
+{
+    base
+    {
+        omniWheelBasedMobileManipulator
+        {
+            (0,0)  0.0   ; x [m]
+            (1,0)  0.0   ; y [m]
+            (2,0)  0.0   ; yaw [rad]
+        }
+    }
+
+    arm
+    {
+        (0,0)   0.5      ; body_joint [m]
+        (1,0)   0.0      ; head_joint1
+        (2,0)   0.0      ; head_joint2
+        (3,0)   1.0      ; left_joint1
+        (4,0)   -1.38    ; left_joint2
+        (5,0)   -0.5     ; left_joint3
+        (6,0)   -1.5708  ; left_joint4
+        (7,0)   0.0      ; left_joint5
+        (8,0)   0.0      ; left_joint6
+        (9,0)   0.0      ; left_joint7
+        (10,0)  1.0      ; right_joint1
+        (11,0)  -1.38    ; right_joint2
+        (12,0)  -0.5     ; right_joint3
+        (13,0)  -1.5708  ; right_joint4
+        (14,0)  0.0      ; right_joint5
+        (15,0)  0.0      ; right_joint6
+        (16,0)  0.0      ; right_joint7
+    }
+}
+
+initialModeSchedule
+{
+    eventTimes
+    {
+    }
+    modeSequence
+    {
+        [0]
+        {
+            bodyMode "HM_DUAL_RELATIVE_MOBILE_BASE"
+            headMode "HEAD_DISABLE"
+        }
+    }
+}
+
+ddp
+{
+    algorithm                       SLQ
+    nThreads                        3
+    threadPriority                  50
+    maxNumIterations                1
+    minRelCost                      0.1
+    constraintTolerance             1e-3
+    displayInfo                     false
+    displayShortSummary             false
+    checkNumericalStability         false
+    debugPrintRollout               false
+    debugCaching                    false
+    AbsTolODE                       1e-5
+    RelTolODE                       1e-3
+    maxNumStepsPerSecond            100000
+    timeStep                        1e-3
+    backwardPassIntegratorType      ODE45
+    constraintPenaltyInitialValue   20.0
+    constraintPenaltyIncreaseRate   2.0
+    preComputeRiccatiTerms          true
+    useFeedbackPolicy               false
+    strategy                        LINE_SEARCH
+    lineSearch
+    {
+        minStepLength                   1e-2
+        maxStepLength                   1.0
+        hessianCorrectionStrategy       DIAGONAL_SHIFT
+        hessianCorrectionMultiple       1e-3
+    }
+}
+
+mpc
+{
+    timeHorizon                     0.4
+    solutionTimeWindow              0.2
+    coldStart                       false
+    debugPrint                      false
+    mpcDesiredFrequency             100
+    mrtDesiredFrequency             400
+}
+
+rollout
+{
+    AbsTolODE                       1e-5
+    RelTolODE                       1e-3
+    timeStep                        1e-2
+    integratorType                  ODE45
+    maxNumStepsPerSecond            100000
+    checkNumericalStability         false
+}
+
+; Lift is prismatic along Z, so torso x in the base is fixed. No body-tracking task.
+bodyTrackingEE
+{
+    activate                        false
+}
+
+headTrackingEE
+{
+    activate                        false
+}
+
+; No optical camera frame in the planning URDF.
+headMidpointGaze
+{
+    activate                        false
+}
+
+; Input layout: [base(3) | body(1) | head(2) | left(7) | right(7)] = 20
+inputCost
+{
+    R
+    {
+        base
+        {
+            omniWheelBasedMobileManipulator
+            {
+                scaling 1e-1
+                (0,0)   0.8     ; vx [m/s]
+                (1,1)   0.8     ; vy [m/s]
+                (2,2)   0.8     ; omega [rad/s]
+            }
+        }
+        arm
+        {
+            ; Same speed weights as W2 mobile_base_tcp (scaling 1e-3).
+            scaling 1e-3
+            (0,0)   5.0     ; body_joint
+            (1,1)   0.1     ; head_joint1
+            (2,2)   0.1     ; head_joint2
+            (3,3)   0.5     ; left_joint1
+            (4,4)   0.5
+            (5,5)   0.5
+            (6,6)   0.5
+            (7,7)   0.1     ; left wrist
+            (8,8)   0.1
+            (9,9)   0.1
+            (10,10) 0.5     ; right_joint1
+            (11,11) 0.5
+            (12,12) 0.5
+            (13,13) 0.5
+            (14,14) 0.1     ; right wrist
+            (15,15) 0.1
+            (16,16) 0.1
+        }
+    }
+}
+
+endEffector
+{
+    muPosition                      10.0
+    muOrientation                   5.0
+}
+
+finalEndEffector
+{
+    muPosition                      20.0
+    muOrientation                   10.0
+}
+
+bodyRelative
+{
+    activate                        false
+}
+
+bimanualCoupling
+{
+    activate                        true
+    muPosition                      10.0
+    muOrientation                   1.25
+}
+
+; [base(3) | body(1) | head(2) | left(7) | right(7)] → head inputs start at 4
+headInputStart                          4
+
+waistLock
+{
+    activate                        true
+    numJoints                       1
+}
+
+headCoupling
+{
+    activate                        false
+}
+
+customJointLock
+{
+    activate                        true
+    lockedJointIndices
+    {
+    }
+}
+
+homeJointReference
+{
+    activate                        true
+    activateDefault                 true
+    mu                              1e-3
+    excludeJointIndices
+    {
+    }
+}
+
+armLock
+{
+    activate                        true
+    leftNumJoints                   7
+    rightNumJoints                  7
+}
+
+jointPositionLimits
+{
+    activate                        true
+    mu                              1e-3
+    delta                           1e-3
+}
+
+; Soft velocity barriers, matched to W2 mobile_base_tcp.
+; Chassis ±0.5 m/s and ±0.5 rad/s (vy included; W2 is unicycle and has no vy).
+; Lift uses W2 body_joint1/2 (±0.2). Arms: joint1–4 ±2.07, joint5–7 ±2.57. Head ±1.5.
+jointVelocityLimits
+{
+    mu                              1e-2
+    delta                           1e-3
+    lowerBound
+    {
+        base
+        {
+            omniWheelBasedMobileManipulator
+            {
+                (0,0)  -0.5     ; vx [m/s]
+                (1,0)  -0.5     ; vy [m/s]
+                (2,0)  -0.5     ; omega [rad/s]
+            }
+        }
+        arm
+        {
+            (0,0)  -0.2     ; body_joint [m/s]
+            (1,0)  -1.5     ; head_joint1
+            (2,0)  -1.5     ; head_joint2
+            (3,0)  -2.07    ; left_joint1
+            (4,0)  -2.07
+            (5,0)  -2.07
+            (6,0)  -2.07
+            (7,0)  -2.57    ; left_joint5
+            (8,0)  -2.57
+            (9,0)  -2.57
+            (10,0) -2.07    ; right_joint1
+            (11,0) -2.07
+            (12,0) -2.07
+            (13,0) -2.07
+            (14,0) -2.57    ; right_joint5
+            (15,0) -2.57
+            (16,0) -2.57
+        }
+    }
+    upperBound
+    {
+        base
+        {
+            omniWheelBasedMobileManipulator
+            {
+                (0,0)  0.5
+                (1,0)  0.5
+                (2,0)  0.5
+            }
+        }
+        arm
+        {
+            (0,0)  0.2
+            (1,0)  1.5
+            (2,0)  1.5
+            (3,0)  2.07
+            (4,0)  2.07
+            (5,0)  2.07
+            (6,0)  2.07
+            (7,0)  2.57
+            (8,0)  2.57
+            (9,0)  2.57
+            (10,0) 2.07
+            (11,0) 2.07
+            (12,0) 2.07
+            (13,0) 2.07
+            (14,0) 2.57
+            (15,0) 2.57
+            (16,0) 2.57
+        }
+    }
+}
+
+selfCollision
+{
+    activate                        false
+}

@@ -74,5 +74,13 @@
 			<child link="head_end_effector_mount_link"/>
 			<axis/>
 		</joint>
+
+		<!-- head.glb material "camera" front-face center; ROS optical (+Z forward, +X right, +Y down). -->
+		<link name="head_camera"/>
+		<joint name="head_camera_joint" type="fixed">
+			<origin xyz="0.08802 -0.05339 0" rpy="${-PI*29/180} ${PI/2} 0"/>
+			<parent link="head_link2"/>
+			<child link="head_camera"/>
+		</joint>
 	</xacro:macro>
 </robot>

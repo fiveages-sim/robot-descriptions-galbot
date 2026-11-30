@@ -7,7 +7,7 @@ controller_manager:
       type: joint_state_broadcaster/JointStateBroadcaster
 
     ocs2_wbc_controller:
-      type: ocs2_arm_controller/Ocs2ArmController
+      type: ocs2_wbc_controller/Ocs2WbcController
 
     head_controller:
       type: basic_joint_controller/BasicJointController
@@ -18,13 +18,24 @@ controller_manager:
     right_gripper_controller:
       type: adaptive_gripper_controller/AdaptiveGripperController
 
+# full_body: virtual omni chassis (vx, vy, omega) + lift + head + dual 7-DoF.
+# Planning info is mobile_base_tcp. fixed_base.info is the legacy arm-controller
+# task and is not a WBC model. Lock the chassis with BASE_LOCK.
+# Pinocchio order: [body | head×2 | left×7 | right×7]
 ocs2_wbc_controller:
   ros__parameters:
     update_rate: 100  # Hz
-    info_file_name: fixed_base
+    mpc_frequency: 50
+    info_file_name: mobile_base_tcp
+    robot_name: galbot_s1
+    fsm_default_humanoid_mode: HM_DUAL_RELATIVE_MOBILE_BASE
+    tf_topic: tf
+    mobile_base_tf_timeout_sec: 5.0
 
     joints:
       - body_joint
+      - head_joint1
+      - head_joint2
       - left_joint1
       - left_joint2
       - left_joint3
@@ -45,15 +56,37 @@ ocs2_wbc_controller:
     state_interfaces:
       - position
 
-    robot_name: galbot_s1
+    home_duration: 5.0
+    home_interpolation_type: linear
+    hold_position_threshold: 0.1
 
-    # home_1 uses values from config/ocs2/task.info (initialState.arm)
-    home_1: [0.5,
+    waist_lifting_enabled: true
+    waist_lifting_duration: 3.0
+    waist_lifting_type: single_joint
+    waist_single_joint_direction: 1.0
+    waist_single_joint_offset: 0.0
+    waist_single_joint_pitch_joint: ""
+    waist_lifting_default_parameter: [0.05, 0.5, 1.0]
+    waist_absolute_source_frame: base_footprint
+    waist_absolute_target_frame: torso_base_link
+
+    cartesian_defaults:
+      frame_id: base_footprint
+      ik_type: AUTO
+      max_linear_velocity: 0.3
+      max_linear_acceleration: 1.0
+      max_linear_jerk: 5.0
+      max_angular_velocity: 0.5
+      max_angular_acceleration: 1.0
+      max_angular_jerk: 5.0
+
+    # [body | head×2 | left×7 | right×7]
+    home_1: [0.5, 0.0, 0.0,
              1.0, -1.38, -0.5, -1.5708, 0.0, 0.0, 0.0,
              1.0, -1.38, -0.5, -1.5708, 0.0, 0.0, 0.0]
-    home_2: [ 0.75,
-              -1.0, -1.38, -0.5, -1.5708, 0.0, 0.0, 0.0,
-              -1.0, -1.38, -0.5, -1.5708, 0.0, 0.0, 0.0 ]
+    home_2: [0.75, 0.0, 0.0,
+             -1.0, -1.38, -0.5, -1.5708, 0.0, 0.0, 0.0,
+             -1.0, -1.38, -0.5, -1.5708, 0.0, 0.0, 0.0]
 
 head_controller:
   ros__parameters:
