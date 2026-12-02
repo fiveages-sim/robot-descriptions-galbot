@@ -1,110 +1,71 @@
-# Galbot G1(golf) Description
+# Galbot G1 (Golf) Description
 
-This package contains the description files for Galbot G1(golf) humanoid. The origin models could be found at [Galbot Golf Description](https://github.com/GalaxyGeneralRobotics/galbot_one_golf_description).
+This package contains the description files for Galbot G1 (Golf) humanoid. Source assets are tracked with [Galbot Golf Description](https://github.com/GalaxyGeneralRobotics/galbot_one_golf_description). Default end effector is the Galbot gripper (`type:=galbot_gripper`).
 
-Robot models are defined under **`xacro/`** only (no static `urdf/`). `robot_common_launch` and OCS2 expand `xacro/robot.xacro` at runtime.
+WBC uses `config/ocs2/mobile_base_tcp.info` (21 DOF, Pinocchio order body×5 | head×2 | left×7 | right×7) with a virtual omni base. Default mode is body vertical on a mobile base with head gaze (`HM_DUAL_RELATIVE_MOBILE_BASE`, `HEAD_GAZE`). Wheel joints stay fixed (`enable_wheel_joints:=false`).
+
+![Galbot Golf](../.images/galbot_golf.png)
 
 ## 1. Build
+
 ```bash
 cd ~/ros2_ws
 colcon build --packages-up-to galbot_golf_description --symlink-install
 ```
 
-## 2. Visualize the robot
+## 2. Visualize
 
-### 2.1. Full robot
-
-* Galbot Golf Robot (Default)
-  ```bash
-  source ~/ros2_ws/install/setup.bash
-  ros2 launch robot_common_launch manipulator.launch.py robot:=galbot_golf 
-  ```
-
-* Galbot Golf Robot with Hitbot Gripper
-  ```bash
-  source ~/ros2_ws/install/setup.bash
-  ros2 launch robot_common_launch manipulator.launch.py robot:=galbot_golf type:=hitbot
-  ```
-
-* Left Hitbot + Right Suction Cup (mixed end effectors)
-  ```bash
-  source ~/ros2_ws/install/setup.bash
-  ros2 launch robot_common_launch manipulator.launch.py robot:=galbot_golf \
-    left_type:=hitbot right_type:=suction_cup
-  ```
-      
-  ![G1](../.images/galbot_golf.png)
-
-
-### 2.2. Component modules
-
-* Body
-  ```bash
-  source ~/ros2_ws/install/setup.bash
-  ros2 launch robot_common_launch component.launch.py robot:=galbot_golf type:=body
-  ```
-
-* Head
-  ```bash
-  source ~/ros2_ws/install/setup.bash
-  ros2 launch robot_common_launch component.launch.py robot:=galbot_golf type:=head
-  ```
-
-### 3. Official OCS2 Mobile Manipulator Demo
-
-* Galbot Gripper (Default)
 ```bash
 source ~/ros2_ws/install/setup.bash
+ros2 launch robot_common_launch manipulator.launch.py robot:=galbot_golf
+```
 
+| Argument | Description |
+|----------|-------------|
+| `type:=galbot_gripper` | Galbot gripper on both arms (default) |
+| `type:=hitbot` / `suction_cup` / `none` | Same end effector on both arms |
+| `left_type:=` / `right_type:=` | Mixed end effectors, for example `left_type:=hitbot right_type:=suction_cup` |
+| `collider:=simple` | Simple collision (default) |
+| `enable_wheel_joints:=true` | Unlock chassis wheel joints |
+
+### Component
+
+```bash
+source ~/ros2_ws/install/setup.bash
+ros2 launch robot_common_launch component.launch.py robot:=galbot_golf type:=body
+```
+
+| `type` | Description |
+|--------|-------------|
+| `body` | Torso |
+| `head` | Head |
+
+## 3. Control
+
+* Full-body WBC
+
+```bash
+source ~/ros2_ws/install/setup.bash
+ros2 launch ocs2_arm_controller full_body.launch.py robot:=galbot_golf
+```
+
+* Full-body WBC + Isaac
+
+```bash
+source ~/ros2_ws/install/setup.bash
+ros2 launch ocs2_arm_controller full_body.launch.py robot:=galbot_golf hardware:=isaac
+```
+
+* Official OCS2 mobile manipulator
+
+```bash
+source ~/ros2_ws/install/setup.bash
 ros2 launch robot_common_launch manipulator_ocs2.launch.py robot_name:=galbot_golf
 ```
 
-* Hitbot Gripper
-```bash
-source ~/ros2_ws/install/setup.bash
-ros2 launch robot_common_launch manipulator_ocs2.launch.py robot_name:=galbot_golf type:=hitbot
-```
-[Screencast from 2025-08-29 17-53-30.webm](https://github.com/user-attachments/assets/f4d60a29-b3e8-4a98-b488-b28d5b3514f0)
+End-effector arguments from the visualize table apply to these launches as well.
 
-### 4. OCS2 Arm Controller Demo
-
-### 4.1 Mock Component
-
-* Galbot Gripper (Default)
-  ```bash
-  source ~/ros2_ws/install/setup.bash
-  ros2 launch ocs2_arm_controller full_body.launch.py robot:=galbot_golf
-  ```
-
-* Hitbot Gripper
-  ```bash
-  source ~/ros2_ws/install/setup.bash
-  ros2 launch ocs2_arm_controller full_body.launch.py robot:=galbot_golf type:=hitbot
-  ```
-
-* Left Hitbot + Right Suction Cup (mixed end effectors, mock)
-  ```bash
-  source ~/ros2_ws/install/setup.bash
-  ros2 launch ocs2_arm_controller full_body.launch.py robot:=galbot_golf \
-    left_type:=hitbot right_type:=suction_cup
-  ```
-  
-### 4.2 Isaac Sim
-
-* Isaac (Default)
-```bash
-source ~/ros2_ws/install/setup.bash
-ros2 launch ocs2_arm_controller full_body.launch.py robot:=galbot_golf  hardware:=isaac
-
-```
-* Isaac + Hitbot
-```bash
-source ~/ros2_ws/install/setup.bash
-ros2 launch ocs2_arm_controller full_body.launch.py robot:=galbot_golf type:=hitbot hardware:=isaac
-
-```
-
-### 5. Isaac Navigation
+## 4. Isaac Navigation
 
 ```bash
 source ~/ros2_ws/install/setup.bash

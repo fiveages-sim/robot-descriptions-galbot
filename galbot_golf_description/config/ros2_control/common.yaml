@@ -2,7 +2,7 @@
 
 controller_manager:
   ros__parameters:
-    update_rate: 100
+    update_rate: 500
 
     joint_state_broadcaster:
       type: joint_state_broadcaster/JointStateBroadcaster
@@ -22,11 +22,11 @@ controller_manager:
 
 ocs2_wbc_controller:
   ros__parameters:
-    update_rate: 100
-    mpc_frequency: 50
-    info_file_name: fixed_base
-    robot_type: galbot_gripper
-    # 关节顺序须与 URDF/Pinocchio 及 fixed_base.info 一致：
+    update_rate: 500
+    mpc_frequency: 100
+    info_file_name: mobile_base_tcp
+    fsm_default_humanoid_mode: HM_DUAL_RELATIVE_MOBILE_BASE
+    # 关节顺序须与 URDF/Pinocchio 及 mobile_base_tcp.info 的 arm 段一致：
     # [body_joint1~5 | head_joint1~2 | left_joint1~7 | right_joint1~7]
     joints:
       - body_joint1
@@ -78,7 +78,7 @@ ocs2_wbc_controller:
 
 head_joint_controller:
   ros__parameters:
-    update_rate: 100
+    update_rate: 500
     joints:
       - head_joint1
       - head_joint2

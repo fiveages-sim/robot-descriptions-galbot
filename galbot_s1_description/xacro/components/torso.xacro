@@ -194,6 +194,28 @@
 			<child link="head_lidar"/>
 		</joint>
 
+		<!-- ROS optical: +Z along the lens axis, 14.75 deg below horizontal; +X right, +Y down. -->
+		<link name="head_camera_left_optical_frame"/>
+		<joint name="head_camera_left_optical_joint" type="fixed">
+			<origin xyz="0.1484 0.0298 0.1389" rpy="${-PI/2 - 14.75*PI/180} 0.0 ${-PI/2}"/>
+			<parent link="head_end_effector_mount_link"/>
+			<child link="head_camera_left_optical_frame"/>
+		</joint>
+
+		<link name="head_camera_right_optical_frame"/>
+		<joint name="head_camera_right_optical_joint" type="fixed">
+			<origin xyz="0.1484 -0.0302 0.1389" rpy="${-PI/2 - 14.75*PI/180} 0.0 ${-PI/2}"/>
+			<parent link="head_end_effector_mount_link"/>
+			<child link="head_camera_right_optical_frame"/>
+		</joint>
+
+		<link name="head_camera_mid_optical_frame"/>
+		<joint name="head_camera_mid_optical_joint" type="fixed">
+			<origin xyz="0.1484 0.0 0.1389" rpy="${-PI/2 - 14.75*PI/180} 0.0 ${-PI/2}"/>
+			<parent link="head_end_effector_mount_link"/>
+			<child link="head_camera_mid_optical_frame"/>
+		</joint>
+
 
 	</xacro:macro>
 

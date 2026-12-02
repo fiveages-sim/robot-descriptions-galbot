@@ -8,9 +8,12 @@
     vr_update_rate: 500.0
 
     # Keep marker/control frame aligned with the full-body base frame.
+    # vr_follow stays on the footprint. emit_control moves marker/control to
+    # world when the WBC controller is the one that runs.
     marker_fixed_frame: base_footprint
     control_base_frame: base_footprint
     reference_link: base_footprint
+    vr_follow_frame: base_footprint
 
     # VR input toggle
     enable_vr: true

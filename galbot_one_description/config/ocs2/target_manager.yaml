@@ -1,0 +1,15 @@
+/**:
+  ros__parameters:
+    linear_scale: 0.01
+    angular_scale: 0.005
+
+    vr_update_rate: 500.0
+
+    # emit_control moves marker/control to world when the WBC controller runs.
+    marker_fixed_frame: base_footprint
+    control_base_frame: base_footprint
+    reference_link: base_footprint
+    vr_follow_frame: base_footprint
+
+    enable_vr: true
+    head_link_name: "head_link2"

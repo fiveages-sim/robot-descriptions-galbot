@@ -1,7 +1,7 @@
 # This config file is used by ros2_control
 controller_manager:
   ros__parameters:
-    update_rate: 100  # Hz
+    update_rate: 500  # Hz
 
     joint_state_broadcaster:
       type: joint_state_broadcaster/JointStateBroadcaster
@@ -24,8 +24,8 @@ controller_manager:
 # Pinocchio order: [body | head×2 | left×7 | right×7]
 ocs2_wbc_controller:
   ros__parameters:
-    update_rate: 100  # Hz
-    mpc_frequency: 50
+    update_rate: 500  # Hz
+    mpc_frequency: 100
     info_file_name: mobile_base_tcp
     robot_name: galbot_s1
     fsm_default_humanoid_mode: HM_DUAL_RELATIVE_MOBILE_BASE
@@ -90,7 +90,7 @@ ocs2_wbc_controller:
 
 head_controller:
   ros__parameters:
-    update_rate: 100  # Hz
+    update_rate: 500  # Hz
 
     joints:
       - head_joint1
