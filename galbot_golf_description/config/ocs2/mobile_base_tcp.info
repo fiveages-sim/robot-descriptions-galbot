@@ -302,6 +302,13 @@ headCoupling
   }
 }
 
+headTrackingEE
+{
+  activate                        true
+  muPosition                      5.0
+  muOrientation                   5.0
+}
+
 headMidpointGaze
 {
   activate                    true
